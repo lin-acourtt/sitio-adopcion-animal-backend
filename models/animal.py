@@ -37,5 +37,5 @@ class Animal(Base):
     created_at: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP, server_default=text('CURRENT_TIMESTAMP'))
     updated_at: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP, server_default=text('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'))
 
-    adoption_request: Mapped[list['AdoptionRequest']] = relationship('AdoptionRequest', back_populates='animal')
-    animal_photos: Mapped[list['AnimalPhotos']] = relationship('AnimalPhotos', back_populates='animal')
+    adoption_request: Mapped[list['AdoptionRequest']] = relationship('AdoptionRequest', back_populates='animal', passive_deletes=True)
+    animal_photos: Mapped[list['AnimalPhotos']] = relationship('AnimalPhotos', back_populates='animal', passive_deletes=True)

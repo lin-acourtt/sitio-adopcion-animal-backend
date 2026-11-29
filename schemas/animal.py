@@ -22,11 +22,11 @@ class AnimalBase(BaseModel):
                                 min_length=3, 
                                 max_length=100,
                                 example="Pinscher")
-    age_years: int = Field(..., 
+    age_years: int = Field(0, 
                             ge=0,
                             le=30,
                             example=3)
-    age_months: int = Field(...,
+    age_months: int = Field(0,
                             ge=0,
                             le=11,
                             example=6)
@@ -40,6 +40,11 @@ class AnimalBase(BaseModel):
     adopter_responsibilities: Optional[str] = Field(None,
                                                 example="Castración, vacunas al día, paseos diarios y mucho amor.")
     is_available: bool = True
+
+    cover_photo_url: Optional[str] = Field(None,
+                            min_length=3,
+                            max_length=700,
+                            example="https://example.com/photos/1.jpg")
 
 
 class AnimalCreate(AnimalBase):
@@ -68,6 +73,9 @@ class AnimalUpdate(BaseModel):
     story: Optional[str] = None
     adopter_responsibilities: Optional[str] = None
     is_available: Optional[bool] = None
+    cover_photo_url: Optional[str] = Field(None,
+                                min_length=3,
+                                max_length=700)
 
 class AnimalPhotoOut(AnimalBase):
     id: int

@@ -41,7 +41,8 @@ def create_animal(animal: AnimalCreate, db: Session = Depends(get_db)):
         personality=animal.personality,
         story=animal.story,
         adopter_responsibilities=animal.adopter_responsibilities,
-        is_available=animal.is_available
+        is_available=animal.is_available,
+        cover_photo_url=animal.cover_photo_url
     )
     # Animal is created with no photos. Photos can be added later using the /photo endpoint.
     db.add(db_animal)
