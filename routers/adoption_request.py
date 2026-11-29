@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 
 from database.session import get_db
+from services.auth import get_current_admin
 from models.animal import Animal
 from models.adoption_request import AdoptionRequest
 from schemas.adoption_request import AdoptionRequestCreate, AdoptionRequestOut, AdoptionStatusUpdate
@@ -11,7 +12,7 @@ from schemas.adoption_request import AdoptionRequestCreate, AdoptionRequestOut, 
 router_adoptionrequest = APIRouter(prefix="/adoption-request", tags=["adoption_request"])
 
 # Get all adoption requests
-@router_adoptionrequest.get("/", response_model=list[AdoptionRequestOut])
+@router_adoptionrequest.get("/", response_model=list[AdoptionRequestOut], dependencies=[Depends(get_current_admin)])
 def get_all_adoption_requests(db: Session = Depends(get_db)):
     adoption_requests = db.query(AdoptionRequest).all()
     if not adoption_requests:
@@ -34,7 +35,7 @@ def get_all_adoption_requests(db: Session = Depends(get_db)):
     return adoption_requests_out
 
 # Get adoption request by ID
-@router_adoptionrequest.get("/{adoption_request_id}", response_model=AdoptionRequestOut)
+@router_adoptionrequest.get("/{adoption_request_id}", response_model=AdoptionRequestOut, dependencies=[Depends(get_current_admin)])
 def get_adoption_request_by_id(adoption_request_id: int, db: Session = Depends(get_db)):
     adoption_request = db.query(AdoptionRequest).filter_by(id=adoption_request_id).first()
     if not adoption_request:
@@ -88,7 +89,7 @@ def create_adoption_request(adoption_request: AdoptionRequestCreate, db: Session
 
 
 # Delete an adoption request by ID 
-@router_adoptionrequest.delete("/{adoption_request_id}", status_code=status.HTTP_200_OK)
+@router_adoptionrequest.delete("/{adoption_request_id}", status_code=status.HTTP_200_OK, dependencies=[Depends(get_current_admin)])
 def delete_adoption_request_by_id(adoption_request_id: int, db: Session = Depends(get_db)):
     adoption_request = db.query(AdoptionRequest).filter_by(id=adoption_request_id).first()
     if not adoption_request:
@@ -98,7 +99,7 @@ def delete_adoption_request_by_id(adoption_request_id: int, db: Session = Depend
     return {"success": True, "message": f"Adoption request with ID '{adoption_request_id}' deleted successfully"}
 
 # Modify an adoption request's status
-@router_adoptionrequest.put("/{adoption_request_id}/status", response_model=AdoptionRequestOut)
+@router_adoptionrequest.put("/{adoption_request_id}/status", response_model=AdoptionRequestOut, dependencies=[Depends(get_current_admin)])
 def modify_adoption_request_status(adoption_request_id: int, status_update: AdoptionStatusUpdate, db: Session = Depends(get_db)):
     adoption_request = db.query(AdoptionRequest).filter_by(id=adoption_request_id).first()
     if not adoption_request:

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from database.session import get_db
 from models.animal import Animal
 from schemas.animal import AnimalResponse,AnimalCreate, AnimalUpdate
-from services.auth import hash_password, authenticate_user
+from services.auth import get_current_admin
 
 router_animal = APIRouter(prefix="/animal", tags=["animal"])
 
@@ -26,7 +26,7 @@ def get_animal_by_id(animal_id: int, db: Session = Depends(get_db)):
     return animal
 
 # Create a new animal
-@router_animal.post("/add", response_model=AnimalResponse)
+@router_animal.post("/add", response_model=AnimalResponse, dependencies=[Depends(get_current_admin)])
 def create_animal(animal: AnimalCreate, db: Session = Depends(get_db)):
     # Create an Animal instance with received data
     db_animal = Animal(
@@ -51,7 +51,7 @@ def create_animal(animal: AnimalCreate, db: Session = Depends(get_db)):
     return db_animal
 
 # Delete an animal by ID 
-@router_animal.delete("/{animal_id}", status_code=status.HTTP_200_OK)
+@router_animal.delete("/{animal_id}", status_code=status.HTTP_200_OK, dependencies=[Depends(get_current_admin)])
 def delete_animal_by_id(animal_id: int, db: Session = Depends(get_db)):
     animal = db.query(Animal).filter_by(id=animal_id).first()
     if not animal:
@@ -61,7 +61,7 @@ def delete_animal_by_id(animal_id: int, db: Session = Depends(get_db)):
     return {"success": True, "message": f"Animal with ID '{animal_id}' and name '{animal.name}' deleted successfully"}
 
 # Modify an animal
-@router_animal.put("/{animal_id}", response_model=AnimalResponse)
+@router_animal.put("/{animal_id}", response_model=AnimalResponse, dependencies=[Depends(get_current_admin)])
 def modify_animal(animal_id: int, animal_newattributes: AnimalUpdate, db: Session = Depends(get_db)):
     animal = db.query(Animal).filter_by(id=animal_id).first()
     print("Animal to update:", animal)

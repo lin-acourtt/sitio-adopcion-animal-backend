@@ -8,7 +8,7 @@ from models.animal_photos import AnimalPhotos
 from schemas import animal
 from schemas.animal import AnimalResponse,AnimalCreate, AnimalUpdate
 from schemas.animal_photos import PhotoOut, PhotoCreate, PhotoUpdate
-from services.auth import hash_password, authenticate_user
+from services.auth import get_current_admin
 
 router_photos = APIRouter(prefix="/photos", tags=["photos"])
 
@@ -29,7 +29,7 @@ def get_photo_by_id(photo_id: int, db: Session = Depends(get_db)):
     return photo
 
 # Create a new photo
-@router_photos.post("/add", response_model=PhotoOut)
+@router_photos.post("/add", response_model=PhotoOut, dependencies=[Depends(get_current_admin)])
 def create_photo(photo: PhotoCreate, db: Session = Depends(get_db)):
     # Create an AnimalPhotos instance with received data
     db_photo = AnimalPhotos(
@@ -44,7 +44,7 @@ def create_photo(photo: PhotoCreate, db: Session = Depends(get_db)):
     return db_photo
 
 # Delete a photo by ID 
-@router_photos.delete("/{photo_id}", status_code=status.HTTP_200_OK)
+@router_photos.delete("/{photo_id}", status_code=status.HTTP_200_OK, dependencies=[Depends(get_current_admin)])
 def delete_photo_by_id(photo_id: int, db: Session = Depends(get_db)):
     photo = db.query(AnimalPhotos).filter_by(id=photo_id).first()
     if not photo:
@@ -54,7 +54,7 @@ def delete_photo_by_id(photo_id: int, db: Session = Depends(get_db)):
     return {"success": True, "message": f"Photo with ID '{photo_id}' deleted successfully"}
 
 # Modify a photo
-@router_photos.put("/{photo_id}", response_model=PhotoOut)
+@router_photos.put("/{photo_id}", response_model=PhotoOut, dependencies=[Depends(get_current_admin)])
 def modify_photo(photo_id: int, photo_newattributes: PhotoUpdate, db: Session = Depends(get_db)):
     photo = db.query(AnimalPhotos).filter_by(id=photo_id).first()
     print("Photo to update:", photo)
